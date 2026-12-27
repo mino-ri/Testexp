@@ -1,13 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net6.0;net7.0;netstandard2.1</TargetFrameworks>
+    <TargetFrameworks>net10.0;net11.0;netstandard2.1</TargetFrameworks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
-    <InformationalVersion>1.0.1</InformationalVersion>
-    <VersionPrefix>1.0.1</VersionPrefix>
     <Authors>mino-ri</Authors>
-    <Copyright>© 2022-2023 mino-ri</Copyright>
+    <Copyright>© 2022-2026 mino-ri</Copyright>
 
     <PackageProjectUrl>https://github.com/mino-ri/Testexp</PackageProjectUrl>
     <RepositoryUrl>$(PackageProjectUrl)</RepositoryUrl>
@@ -16,6 +14,7 @@
     <IsPackable>true</IsPackable>
     <PackageId>Minori.$(AssemblyName)</PackageId>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>Customable and deterministic property based testing framework for F#</Description>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)'=='Release'">

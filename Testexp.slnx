@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="TestExp.Test/Testexp.Test.fsproj" />
+  <Project Path="Testexp/Testexp.fsproj" />
+</Solution>

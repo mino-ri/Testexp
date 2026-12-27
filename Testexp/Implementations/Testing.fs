@@ -8,7 +8,7 @@ type ArgGenCode<'T> = delegate of state: byref<RandomState> -> 'T
 
 
 type Testing =
-    static member inline private CreateTestCore([<InlineIfLambda>] execution: unit -> 'T, [<ParamArray>] args: ITuple) =
+    static member CreateTestCore(execution: unit -> 'T, [<ParamArray>] args: ITuple) =
         { new ITesting<'T> with
             member _.Test(Assertion assertion) =
                 let result = try Ok(box (execution())) with ex -> Error(ex)
@@ -35,33 +35,36 @@ type Testing =
                     assertion result context
         }
 
-    static member CreateTest(f: unit -> 'Result) =
+    // F# 11.2 以降の「より具体的な型を優先する」規則 (RFC FS-1340) が適用されると、引数の型が決まる前に
+    // 最多引数のオーバーロードが選ばれてしまう。静的に解決される型引数を持つメソッドはこの規則の対象外となるため、
+    // すべてのオーバーロードで ^Result を使用する。
+    static member inline CreateTest(f: unit -> ^Result) =
         Testing.CreateTestCore(f, ValueTuple())
 
-    static member CreateTest(f: 'T1 -> 'Result, arg1) =
+    static member inline CreateTest(f: 'T1 -> ^Result, arg1) =
         let args =
             match box arg1 with
             | :? ITuple as tuple -> tuple
             | x -> Tuple<_>(x)
         Testing.CreateTestCore((fun () -> f arg1), args)
 
-    static member CreateTest(f: 'T1 -> 'T2 -> 'Result, (arg1, arg2)) =
+    static member inline CreateTest(f: 'T1 -> 'T2 -> ^Result, (arg1, arg2)) =
         Testing.CreateTestCore((fun () -> f arg1 arg2), (arg1, arg2))
 
-    static member CreateTest(f: 'T1 -> 'T2 -> 'T3 -> 'Result, (arg1, arg2, arg3)) =
+    static member inline CreateTest(f: 'T1 -> 'T2 -> 'T3 -> ^Result, (arg1, arg2, arg3)) =
         Testing.CreateTestCore((fun () -> f arg1 arg2 arg3), (arg1, arg2, arg3))
 
-    static member CreateTest(f: 'T1 -> 'T2 -> 'T3 -> 'T4 -> 'Result, (arg1, arg2, arg3, arg4)) =
+    static member inline CreateTest(f: 'T1 -> 'T2 -> 'T3 -> 'T4 -> ^Result, (arg1, arg2, arg3, arg4)) =
         Testing.CreateTestCore((fun () -> f arg1 arg2 arg3 arg4), (arg1, arg2, arg3, arg4))
 
-    static member CreateTest(f: 'T1 -> 'T2 -> 'T3 -> 'T4 -> 'T5 -> 'Result, (arg1, arg2, arg3, arg4, arg5)) =
+    static member inline CreateTest(f: 'T1 -> 'T2 -> 'T3 -> 'T4 -> 'T5 -> ^Result, (arg1, arg2, arg3, arg4, arg5)) =
         Testing.CreateTestCore((fun () -> f arg1 arg2 arg3 arg4 arg5), (arg1, arg2, arg3, arg4, arg5))
 
-    static member CreateTest(f: 'T1 -> 'T2 -> 'T3 -> 'T4 -> 'T5 -> 'T6 -> 'Result, (arg1, arg2, arg3, arg4, arg5, arg6)) =
+    static member inline CreateTest(f: 'T1 -> 'T2 -> 'T3 -> 'T4 -> 'T5 -> 'T6 -> ^Result, (arg1, arg2, arg3, arg4, arg5, arg6)) =
         Testing.CreateTestCore((fun () -> f arg1 arg2 arg3 arg4 arg5 arg6), (arg1, arg2, arg3, arg4, arg5, arg6))
 
-    static member CreateTest(f: 'T1 -> 'T2 -> 'T3 -> 'T4 -> 'T5 -> 'T6 -> 'T7 -> 'Result, (arg1, arg2, arg3, arg4, arg5, arg6, arg7)) =
+    static member inline CreateTest(f: 'T1 -> 'T2 -> 'T3 -> 'T4 -> 'T5 -> 'T6 -> 'T7 -> ^Result, (arg1, arg2, arg3, arg4, arg5, arg6, arg7)) =
         Testing.CreateTestCore((fun () -> f arg1 arg2 arg3 arg4 arg5 arg6 arg7), (arg1, arg2, arg3, arg4, arg5, arg6, arg7))
 
-    static member CreateTest(f: 'T1 -> 'T2 -> 'T3 -> 'T4 -> 'T5 -> 'T6 -> 'T7 -> 'T8 -> 'Result, (arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8)) =
+    static member inline CreateTest(f: 'T1 -> 'T2 -> 'T3 -> 'T4 -> 'T5 -> 'T6 -> 'T7 -> 'T8 -> ^Result, (arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8)) =
         Testing.CreateTestCore((fun () -> f arg1 arg2 arg3 arg4 arg5 arg6 arg7 arg8), (arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8))

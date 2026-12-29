@@ -20,8 +20,13 @@ let private isRandom<'T, 'Result> count : 'T -> TestContext<'Result> -> unit =
                 act
         )
 
-// 30001 通りの値を 1025 回生成すると、一様乱数でも平均約 17 回重複するため、それを十分に上回る値を上限とする。
+// 一様乱数でも値は重複するため、重複回数の平均 (30001 通りで約 17 回、16 ビットで約 8 回、128 通りで約 4 回) を
+// 十分に上回る値を上限とし、どのシードでも実質的に失敗しないようにする。
 let private isRandomInRange30001<'T, 'Result> () : 'T -> TestContext<'Result> -> unit = isRandom 40
+
+let private isRandom16Bit<'T, 'Result> () : 'T -> TestContext<'Result> -> unit = isRandom 30
+
+let private isRandom8Bit<'T, 'Result> () : 'T -> TestContext<'Result> -> unit = isRandom 20
 
 [<Fact>]
 let testRandom () =
@@ -104,7 +109,7 @@ let int16Range () =
         test id x
         ==> [
             Assert.greaterThanOrEqual 0s
-            Assert.lessThan 30000s
+            Assert.lessThan 30001s
             random
         ]
     }
@@ -150,7 +155,7 @@ let intRange () =
 
 [<Fact>]
 let byteRange () =
-    let random = isRandom 10
+    let random = isRandom8Bit ()
     testing {
         let! x = 32, ArgGen.byteRange 0uy 128uy
         test id x
@@ -228,7 +233,7 @@ let floatRange () =
 
 [<Fact>]
 let sbyteAny () =
-    let random = isRandom 10
+    let random = isRandom8Bit ()
     testing {
         let! x = 32, ArgGen.sbyte
         test id x ==> random
@@ -236,7 +241,7 @@ let sbyteAny () =
 
 [<Fact>]
 let int16Any () =
-    let random = isRandom 10
+    let random = isRandom16Bit ()
     testing {
         let! x = 1024, ArgGen.int16
         test id x ==> random
@@ -260,7 +265,7 @@ let int64Any () =
 
 [<Fact>]
 let byteAny () =
-    let random = isRandom 10
+    let random = isRandom8Bit ()
     testing {
         let! x = 32, ArgGen.byte
         test id x ==> random
@@ -268,7 +273,7 @@ let byteAny () =
 
 [<Fact>]
 let uint16Any () =
-    let random = isRandom 10
+    let random = isRandom16Bit ()
     testing {
         let! x = 1024, ArgGen.uint16
         test id x ==> random

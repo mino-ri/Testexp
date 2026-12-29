@@ -12,7 +12,7 @@ type private RandomArgumentGenerator = RandomArgumentGenerator
                 state <- RandomState(value)
                 value
 
-/// Gets an argument generator that returns pseudo-random numbers. This generates the same numbers in the same order each time.
+/// Gets an argument generator that returns pseudo-random numbers. This generates the same numbers in the same order each time for the same seed.
 let random: IArgumentGenerator<uint64> = upcast RandomArgumentGenerator
 
 [<Struct>]

@@ -346,3 +346,41 @@ let vnone () =
     let f (value: unit voption) : unit = test id value ==> Assert.vnone
     f ValueNone
     test f (ValueSome()) ==> Assert.thrown<ValidationExceptionBase>
+
+let private withRandomSeed (seed: string) (action: unit -> 'T) =
+    let variableName = "TESTEXP_RANDOM_SEED"
+    let original = System.Environment.GetEnvironmentVariable(variableName)
+    System.Environment.SetEnvironmentVariable(variableName, seed)
+    try
+        action ()
+    finally
+        System.Environment.SetEnvironmentVariable(variableName, original)
+
+let private generateFirst (seed: string) =
+    withRandomSeed
+        seed
+        (fun () ->
+            let values = ResizeArray<uint64>()
+            testing {
+                let! x = ArgGen.random
+                test id x ==> (fun value _ -> values.Add(value))
+            }
+            values[0]
+        )
+
+[<Fact>]
+let randomSeedDefault () =
+    test generateFirst null ==> Assert.equal 273051931uL
+    test generateFirst "" ==> Assert.equal 273051931uL
+    test generateFirst "0" ==> Assert.equal 273051931uL
+
+[<Fact>]
+let randomSeedSpecified () =
+    test generateFirst "1" ==> Assert.equal 2420535580uL
+    test generateFirst "18446744073709551615" ==> Assert.equal 18446744071835119898uL
+
+[<Theory>]
+[<InlineData("abc")>]
+[<InlineData("-1")>]
+[<InlineData("18446744073709551616")>]
+let randomSeedInvalid (seed: string) = test generateFirst seed ==> Assert.thrown<System.FormatException>

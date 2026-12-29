@@ -1,26 +1,21 @@
-﻿namespace Testexp
+namespace Testexp
+
 open System
 open System.Text
 open System.Runtime.CompilerServices
 
 /// Represents testing contexts.
-type TestContext<'T> =
-    {
-        /// Gets arguments passed to the target function.
-        Arguments: ITuple
-        /// Gets return value of the target function.
-        Result: Result<'T, exn>
-    }
+type TestContext<'T> = {
+    /// Gets arguments passed to the target function.
+    Arguments: ITuple
+    /// Gets return value of the target function.
+    Result: Result<'T, exn>
+} with
 
     override this.ToString() =
         let builder = StringBuilder()
-        for i in 0..this.Arguments.Length - 1 do
-            builder
-                .Append("Argument")
-                .Append(i)
-                .Append(": ")
-                .AppendLine($"%A{this.Arguments[i]}")
-            |> ignore
+        for i in 0 .. this.Arguments.Length - 1 do
+            builder.Append("Argument").Append(i).Append(": ").AppendLine($"%A{this.Arguments[i]}") |> ignore
         match this.Result with
         | Ok(result) -> builder.Append("Return: ").AppendLine($"%A{result}")
         | Error(exn) -> builder.Append("Exception: ").AppendLine($"%O{exn}")
@@ -35,9 +30,9 @@ type Assertion = internal Assertion of assertion: (Result<obj, exn> -> TestConte
 
 /// Represents assertable testing functions.
 type ITesting<'T> =
-    abstract member Test : assertion: Assertion -> unit
-    abstract member Test : assertion: ('T -> TestContext<'T> -> unit) -> unit
-    abstract member Test : assertions: ('T -> TestContext<'T> -> unit) list -> unit
+    abstract member Test: assertion: Assertion -> unit
+    abstract member Test: assertion: ('T -> TestContext<'T> -> unit) -> unit
+    abstract member Test: assertions: ('T -> TestContext<'T> -> unit) list -> unit
 
 
 /// Thrown when tests fail.
@@ -63,10 +58,12 @@ type ValidationException<'T>(message: string, testContext: TestContext<'T>, inne
 
 /// For internal used.
 [<Struct; NoComparison; StructuralEquality>]
-type RandomState = internal RandomState of uint64 with
+type RandomState =
+    internal
+    | RandomState of uint64
     static member Default = RandomState(0uL)
 
 
 /// Represents argument generators for property based testing.
 type IArgumentGenerator<'T> =
-    abstract member Generate : state: byref<RandomState> -> 'T
+    abstract member Generate: state: byref<RandomState> -> 'T

@@ -1,4 +1,4 @@
-﻿module Testexp.Assert
+module Testexp.Assert
 
 /// Fails the test.
 let fail message (context: TestContext<'Result>) : unit = raise (ValidationException(message, context))
@@ -9,7 +9,7 @@ let thrown<'Exn when 'Exn :> exn> : Assertion =
         match result with
         | Ok _ -> fail ($"Exception {typeof<'Exn>.Name} should be thrown.") context
         | Error(:? 'Exn as _) -> ()
-        | Error(ex) -> fail ($"Exception {typeof<'Exn>.Name} should be thrown.\r\nACTUAL  : %s{ex.GetType().Name}\r\n%A{ex}") context
+        | Error(ex) -> fail ($"Exception {typeof<'Exn>.Name} should be thrown.\r\nACTUAL  : {ex.GetType().Name}\r\n%A{ex}") context
     )
 
 /// Verifies that the condition is ture.

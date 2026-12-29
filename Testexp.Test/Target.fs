@@ -1,4 +1,4 @@
-﻿module Testexp.Test.Target
+module Testexp.Test.Target
 
 let tuple1of2 (x, _) = x
 

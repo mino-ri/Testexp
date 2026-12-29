@@ -138,12 +138,8 @@ type ArgGenBuilder internal () =
         )
 
     member inline _.BindReturn3
-        (
-            m1: IArgumentGenerator<'T1>,
-            m2: IArgumentGenerator<'T2>,
-            m3: IArgumentGenerator<'T3>,
-            [<InlineIfLambda>] f: 'T1 * 'T2 * 'T3 -> 'U
-        ) =
+        (m1: IArgumentGenerator<'T1>, m2: IArgumentGenerator<'T2>, m3: IArgumentGenerator<'T3>, [<InlineIfLambda>] f: 'T1 * 'T2 * 'T3 -> 'U)
+        =
         ArgGenCode<'U>(fun state ->
             let value1 = m1.Generate(&state)
             let value2 = m2.Generate(&state)
@@ -255,20 +251,13 @@ type ArgGenBuilder internal () =
         this.BindReturn2(m1, m2, id)
 
     member inline this.MergeSources3
-        (
-            m1: IArgumentGenerator<'T1>,
-            m2: IArgumentGenerator<'T2>,
-            m3: IArgumentGenerator<'T3>
-        ) : ArgGenCode<'T1 * 'T2 * 'T3> =
+        (m1: IArgumentGenerator<'T1>, m2: IArgumentGenerator<'T2>, m3: IArgumentGenerator<'T3>)
+        : ArgGenCode<'T1 * 'T2 * 'T3> =
         this.BindReturn3(m1, m2, m3, id)
 
     member inline this.MergeSources4
-        (
-            m1: IArgumentGenerator<'T1>,
-            m2: IArgumentGenerator<'T2>,
-            m3: IArgumentGenerator<'T3>,
-            m4: IArgumentGenerator<'T4>
-        ) : ArgGenCode<'T1 * 'T2 * 'T3 * 'T4> =
+        (m1: IArgumentGenerator<'T1>, m2: IArgumentGenerator<'T2>, m3: IArgumentGenerator<'T3>, m4: IArgumentGenerator<'T4>)
+        : ArgGenCode<'T1 * 'T2 * 'T3 * 'T4> =
         this.BindReturn4(m1, m2, m3, m4, id)
 
     member inline this.MergeSources5
@@ -343,7 +332,7 @@ type ArgGenBuilder internal () =
                 body.Invoke(&state)
         )
 
-    member inline _.Run([<InlineIfLambda>] f: ArgGenCode<'T>) =
-        { new IArgumentGenerator<'T> with
+    member inline _.Run([<InlineIfLambda>] f: ArgGenCode<'T>) = {
+        new IArgumentGenerator<'T> with
             member _.Generate(state) = f.Invoke(&state)
-        }
+    }

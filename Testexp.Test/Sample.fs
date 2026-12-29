@@ -356,19 +356,17 @@ let private withRandomSeed (seed: string) (action: unit -> 'T) =
     finally
         System.Environment.SetEnvironmentVariable(variableName, original)
 
-let private generateValues (generator: IArgumentGenerator<'T>) (seed: string) =
+let private generateFirst (seed: string) =
     withRandomSeed
         seed
         (fun () ->
-            let values = ResizeArray<'T>()
+            let values = ResizeArray<uint64>()
             testing {
-                let! x = generator
+                let! x = ArgGen.random
                 test id x ==> (fun value _ -> values.Add(value))
             }
-            List.ofSeq values
+            values[0]
         )
-
-let private generateFirst (seed: string) = generateValues ArgGen.random seed |> List.head
 
 [<Fact>]
 let randomSeedDefault () =
@@ -378,19 +376,8 @@ let randomSeedDefault () =
 
 [<Fact>]
 let randomSeedSpecified () =
-    test generateFirst "1" ==> Assert.equal 16039456890296563456uL
-    test generateFirst "18446744073709551615" ==> Assert.equal 3329906950154628758uL
-
-[<Fact>]
-let randomSeedScrambled () =
-    let countSameValues (seed1: string, seed2: string) =
-        let generate = generateValues (ArgGen.intRange 0 10000)
-        List.zip (generate seed1) (generate seed2)
-        |> List.filter (fun (value1, value2) -> value1 = value2)
-        |> List.length
-    for seed in 1..100 do
-        test countSameValues ("0", string seed) ==> Assert.lessThan 5
-        test countSameValues (string seed, string (seed + 4)) ==> Assert.lessThan 5
+    test generateFirst "1" ==> Assert.equal 2420535580uL
+    test generateFirst "18446744073709551615" ==> Assert.equal 18446744071835119898uL
 
 [<Theory>]
 [<InlineData("abc")>]

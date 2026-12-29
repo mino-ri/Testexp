@@ -63,14 +63,6 @@ type RandomState =
     internal
     | RandomState of uint64
 
-    // Without scrambling, seeds that differ by a small multiple of 4 generate almost the same values,
-    // because range generators use only the upper bits of the state.
-    // This function (the finalizer of SplitMix64) maps 0 to 0, so the default seed is not affected.
-    static member private Scramble(seed: uint64) =
-        let value = (seed ^^^ (seed >>> 30)) * 0xbf58476d1ce4e5b9uL
-        let value = (value ^^^ (value >>> 27)) * 0x94d049bb133111ebuL
-        value ^^^ (value >>> 31)
-
     /// Gets the initial state. The seed is the value of the environment variable TESTEXP_RANDOM_SEED, or 0 if it is not set.
     static member Default =
         match Environment.GetEnvironmentVariable("TESTEXP_RANDOM_SEED") with
@@ -78,7 +70,7 @@ type RandomState =
         | "" -> RandomState(0uL)
         | text ->
             match UInt64.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture) with
-            | true, seed -> RandomState(RandomState.Scramble(seed))
+            | true, seed -> RandomState(seed)
             | false, _ ->
                 raise (
                     FormatException(

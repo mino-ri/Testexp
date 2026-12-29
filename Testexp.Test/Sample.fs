@@ -20,6 +20,14 @@ let private isRandom<'T, 'Result> count : 'T -> TestContext<'Result> -> unit =
                 act
         )
 
+// 一様乱数でも値は重複するため、重複回数の平均 (30001 通りで約 17 回、16 ビットで約 8 回、128 通りで約 4 回) を
+// 十分に上回る値を上限とし、どのシードでも実質的に失敗しないようにする。
+let private isRandomInRange30001<'T, 'Result> () : 'T -> TestContext<'Result> -> unit = isRandom 40
+
+let private isRandom16Bit<'T, 'Result> () : 'T -> TestContext<'Result> -> unit = isRandom 30
+
+let private isRandom8Bit<'T, 'Result> () : 'T -> TestContext<'Result> -> unit = isRandom 20
+
 [<Fact>]
 let testRandom () =
     let random = isRandom 5
@@ -95,20 +103,20 @@ let sbyteRange () =
 
 [<Fact>]
 let int16Range () =
-    let random = isRandom 10
+    let random = isRandomInRange30001 ()
     testing {
         let! x = 1024, ArgGen.int16Range 0s 30001s
         test id x
         ==> [
             Assert.greaterThanOrEqual 0s
-            Assert.lessThan 30000s
+            Assert.lessThan 30001s
             random
         ]
     }
 
 [<Fact>]
 let int32Range () =
-    let random = isRandom 10
+    let random = isRandomInRange30001 ()
     testing {
         let! x = 1024, ArgGen.int32Range 0 30001
         test id x
@@ -121,7 +129,7 @@ let int32Range () =
 
 [<Fact>]
 let int64Range () =
-    let random = isRandom 10
+    let random = isRandomInRange30001 ()
     testing {
         let! x = 1024, ArgGen.int64Range 0L 30001L
         test id x
@@ -134,7 +142,7 @@ let int64Range () =
 
 [<Fact>]
 let intRange () =
-    let random = isRandom 10
+    let random = isRandomInRange30001 ()
     testing {
         let! x = 1024, ArgGen.intRange 0 30001
         test id x
@@ -147,7 +155,7 @@ let intRange () =
 
 [<Fact>]
 let byteRange () =
-    let random = isRandom 10
+    let random = isRandom8Bit ()
     testing {
         let! x = 32, ArgGen.byteRange 0uy 128uy
         test id x
@@ -160,7 +168,7 @@ let byteRange () =
 
 [<Fact>]
 let uint16Range () =
-    let random = isRandom 10
+    let random = isRandomInRange30001 ()
     testing {
         let! x = 1024, ArgGen.uint16Range 0us 30001us
         test id x
@@ -173,7 +181,7 @@ let uint16Range () =
 
 [<Fact>]
 let uint32Range () =
-    let random = isRandom 10
+    let random = isRandomInRange30001 ()
     testing {
         let! x = 1024, ArgGen.uint32Range 0u 30001u
         test id x
@@ -186,7 +194,7 @@ let uint32Range () =
 
 [<Fact>]
 let uint64Range () =
-    let random = isRandom 10
+    let random = isRandomInRange30001 ()
     testing {
         let! x = 1024, ArgGen.uint64Range 0uL 30001uL
         test id x
@@ -199,7 +207,7 @@ let uint64Range () =
 
 [<Fact>]
 let uintRange () =
-    let random = isRandom 10
+    let random = isRandomInRange30001 ()
     testing {
         let! x = 1024, ArgGen.uintRange 0u 30001u
         test id x
@@ -225,7 +233,7 @@ let floatRange () =
 
 [<Fact>]
 let sbyteAny () =
-    let random = isRandom 10
+    let random = isRandom8Bit ()
     testing {
         let! x = 32, ArgGen.sbyte
         test id x ==> random
@@ -233,7 +241,7 @@ let sbyteAny () =
 
 [<Fact>]
 let int16Any () =
-    let random = isRandom 10
+    let random = isRandom16Bit ()
     testing {
         let! x = 1024, ArgGen.int16
         test id x ==> random
@@ -257,7 +265,7 @@ let int64Any () =
 
 [<Fact>]
 let byteAny () =
-    let random = isRandom 10
+    let random = isRandom8Bit ()
     testing {
         let! x = 32, ArgGen.byte
         test id x ==> random
@@ -265,7 +273,7 @@ let byteAny () =
 
 [<Fact>]
 let uint16Any () =
-    let random = isRandom 10
+    let random = isRandom16Bit ()
     testing {
         let! x = 1024, ArgGen.uint16
         test id x ==> random
@@ -370,14 +378,14 @@ let private generateFirst (seed: string) =
 
 [<Fact>]
 let randomSeedDefault () =
-    test generateFirst null ==> Assert.equal 273051931uL
-    test generateFirst "" ==> Assert.equal 273051931uL
-    test generateFirst "0" ==> Assert.equal 273051931uL
+    test generateFirst null ==> Assert.equal 16294208416658607535uL
+    test generateFirst "" ==> Assert.equal 16294208416658607535uL
+    test generateFirst "0" ==> Assert.equal 16294208416658607535uL
 
 [<Fact>]
 let randomSeedSpecified () =
-    test generateFirst "1" ==> Assert.equal 2420535580uL
-    test generateFirst "18446744073709551615" ==> Assert.equal 18446744071835119898uL
+    test generateFirst "1" ==> Assert.equal 10451216379200822465uL
+    test generateFirst "18446744073709551615" ==> Assert.equal 16490336266968443936uL
 
 [<Theory>]
 [<InlineData("abc")>]

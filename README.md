@@ -194,9 +194,9 @@ The same codes always generates the same values, as long as the random seed is t
 To change the generated values, set the random seed in the environment variable `TESTEXP_RANDOM_SEED`.
 
 ```sh
-TESTEXP_RANDOM_SEED=11400714819323198485 dotnet test
+TESTEXP_RANDOM_SEED=6143027598162340917 dotnet test
 ```
 
 - The value must be a decimal integer from `0` to `18446744073709551615` (`uint64`). Otherwise, a `FormatException` is thrown when a `testing` computation expression runs.
 - If the variable is not set or is empty, the default seed `0` is used.
-- Seeds that differ by a small multiple of `4` (for example, `0` and `4`) generate almost the same values. Large random numbers are recommended.
+- The pseudo-random number generator is SplitMix64. Seeds that differ by a small multiple of `11400714819323198485` (`0x9E3779B97F4A7C15`) generate the same sequence with shifted positions.

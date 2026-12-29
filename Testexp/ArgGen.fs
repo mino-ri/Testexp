@@ -8,11 +8,13 @@ type private RandomArgumentGenerator = RandomArgumentGenerator
         interface IArgumentGenerator<uint64> with
             member _.Generate(state) =
                 let (RandomState(seed)) = state
-                let value = seed * 2147483649uL + 273051931uL
-                state <- RandomState(value)
-                value
+                let nextSeed = seed + 0x9E3779B97F4A7C15uL
+                state <- RandomState(nextSeed)
+                let mixed = (nextSeed ^^^ (nextSeed >>> 30)) * 0xBF58476D1CE4E5B9uL
+                let mixed = (mixed ^^^ (mixed >>> 27)) * 0x94D049BB133111EBuL
+                mixed ^^^ (mixed >>> 31)
 
-/// Gets an argument generator that returns pseudo-random numbers. This generates the same numbers in the same order each time for the same seed.
+/// Gets an argument generator that returns pseudo-random numbers by the SplitMix64 algorithm. This generates the same numbers in the same order each time for the same seed.
 let random: IArgumentGenerator<uint64> = upcast RandomArgumentGenerator
 
 [<Struct>]

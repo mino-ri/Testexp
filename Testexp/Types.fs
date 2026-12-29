@@ -1,6 +1,7 @@
 namespace Testexp
 
 open System
+open System.Globalization
 open System.Text
 open System.Runtime.CompilerServices
 
@@ -61,7 +62,21 @@ type ValidationException<'T>(message: string, testContext: TestContext<'T>, inne
 type RandomState =
     internal
     | RandomState of uint64
-    static member Default = RandomState(0uL)
+
+    /// Gets the initial state. The seed is the value of the environment variable TESTEXP_RANDOM_SEED, or 0 if it is not set.
+    static member Default =
+        match Environment.GetEnvironmentVariable("TESTEXP_RANDOM_SEED") with
+        | null
+        | "" -> RandomState(0uL)
+        | text ->
+            match UInt64.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture) with
+            | true, seed -> RandomState(seed)
+            | false, _ ->
+                raise (
+                    FormatException(
+                        $"The environment variable TESTEXP_RANDOM_SEED must be an integer from 0 to {UInt64.MaxValue}, but was \"{text}\"."
+                    )
+                )
 
 
 /// Represents argument generators for property based testing.
